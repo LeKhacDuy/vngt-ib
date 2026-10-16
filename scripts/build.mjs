@@ -23,6 +23,11 @@
      SITE_URL   public address, no trailing slash (default https://vngrouptourist.com)
      API_BASE   tour API (default https://lekhacduy.io.vn)
      GA_ID      Google Analytics 4 measurement ID; no analytics when empty
+     WHATSAPP   WhatsApp number in international form, digits only (e.g. 84931867376);
+                adds a WhatsApp button to every page. No button when empty.
+
+   Each run also checks the tour data and writes reports/tour-data-issues.csv
+   (in Vietnamese, for the operations team who edit tours in the admin).
    ============================================= */
 
 import fs from 'node:fs/promises';
@@ -42,11 +47,12 @@ const SOURCE_SITE = 'https://vngrouptourist.com';   // address written in the so
 const SITE_URL = (process.env.SITE_URL || SOURCE_SITE).replace(/\/+$/, '');
 const API_BASE = (process.env.API_BASE || 'https://lekhacduy.io.vn').replace(/\/+$/, '');
 const GA_ID = (process.env.GA_ID || '').trim();
+const WHATSAPP = (process.env.WHATSAPP || '').replace(/\D/g, '');
 
-// Pages copied to dist and listed in the sitemap (tour-details.html and 404.html are copied, not listed).
+// Pages copied to dist and listed in the sitemap; OTHER_PAGES are copied, not listed.
 const PAGES = ['index.html', 'tours.html', 'destinations.html', 'about.html', 'faqs.html',
-    'contact.html', 'booking.html', 'privacy.html', 'terms.html'];
-const OTHER_PAGES = ['tour-details.html', '404.html'];
+    'contact.html', 'booking.html', 'plan-your-trip.html', 'privacy.html', 'terms.html'];
+const OTHER_PAGES = ['tour-details.html', 'thank-you.html', '404.html'];
 
 const log = (...a) => console.log('[build]', ...a);
 const read = f => fs.readFile(path.join(ROOT, f), 'utf8');
@@ -162,6 +168,77 @@ function analytics() {
 `;
 }
 
+/* ---------- Tour data checks ---------- */
+
+// Number of days a tour name claims: "9 DAY ...", "5DAY_PQ", "2 Days 1 Night", "2D1N".
+function daysInName(name) {
+    const m = /(\d{1,2})\s*-?\s*(?:days?\b|day_|d\d+n\b)/i.exec(name || '');
+    return m ? Number(m[1]) : 0;
+}
+
+// Finds problems the operations team should fix in the admin. Where the duration field
+// disagrees with both the tour name and its itinerary, the site shows the itinerary's
+// count, since that is what the team confirmed day by day.
+function checkTours(tours) {
+    const issues = [];
+    const add = (t, level, text) => issues.push({ id: t.id, name: String(t.name || '').trim(), url: SITE_URL + t.url, level, text });
+    const byName = new Map();
+    for (const t of tours) {
+        const name = String(t.name || '');
+        const field = Number(t.duration) || 0;
+        const itinDays = Math.max(0, ...(t.itineraries || []).map(d => Number(d.day_number) || 0));
+        const nameDays = daysInName(name);
+        if (itinDays && nameDays === itinDays && field !== itinDays) {
+            add(t, 'Cao', `Ô "số ngày" trong admin là ${field}, nhưng tên tour và lịch trình đều là ${itinDays} ngày. Web đang tạm hiển thị ${itinDays} ngày, cần sửa ô số ngày.`);
+            t.duration = itinDays;
+        } else if (nameDays && nameDays !== field) {
+            add(t, 'Cao', `Tên tour ghi ${nameDays} ngày, ô "số ngày" là ${field}${itinDays ? `, lịch trình có ${itinDays} ngày` : ''}. Cần đối chiếu và sửa.`);
+        } else if (itinDays && itinDays !== field) {
+            add(t, 'Trung bình', `Ô "số ngày" là ${field} nhưng lịch trình có ${itinDays} ngày.`);
+        }
+        if (/_/.test(name)) add(t, 'Cao', 'Tên tour giống mã nội bộ (có dấu gạch dưới). Cần đặt tên thương mại cho khách.');
+        if (/asian markets?|for indians?/i.test(name)) add(t, 'Trung bình', 'Tên tour có ghi chú thị trường nội bộ ("Asian Markets" / "for Indians"). Khách nước ngoài sẽ thấy dòng này.');
+        if (/hafl/i.test(name)) add(t, 'Cao', 'Sai chính tả: "Haflday" → "Half-Day".');
+        if (/(\b\w{4,})\w*\s+\d+\s*days?\s+tour\1/i.test(name) || /tourquoc/i.test(name)) add(t, 'Cao', 'Tên tour bị lặp chữ. Cần viết lại tiêu đề.');
+        if ((name.match(/\(/g) || []).length !== (name.match(/\)/g) || []).length) add(t, 'Thấp', 'Tên tour thiếu dấu ngoặc đóng.');
+        if (!t.web_price) add(t, 'Cao', 'Chưa có giá: web hiển thị "On request".');
+        if (!t.thumbnail) add(t, 'Cao', 'Chưa có ảnh đại diện.');
+        else if (!t.img.thumb) add(t, 'Cao', 'Ảnh đại diện bị lỗi (không tải được), web đang dùng ảnh thay thế.');
+        if (!(t.itineraries || []).length) add(t, 'Trung bình', 'Chưa có lịch trình theo ngày.');
+        if (!String(t.highlights || '').trim()) add(t, 'Thấp', 'Chưa có phần điểm nổi bật (highlights).');
+        const key = VNGT.stripAccents(VNGT.tidy(name)).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        if (byName.has(key)) {
+            add(t, 'Trung bình', `Trùng tên với tour ${byName.get(key)}. Nên gộp, hoặc đặt tên phân biệt rõ.`);
+        } else {
+            byName.set(key, t.id);
+        }
+    }
+    return issues;
+}
+
+async function writeIssues(issues) {
+    const dir = path.join(ROOT, 'reports');
+    await fs.mkdir(dir, { recursive: true });
+    const order = { 'Cao': 0, 'Trung bình': 1, 'Thấp': 2 };
+    const rows = [...issues].sort((a, b) => order[a.level] - order[b.level] || a.id - b.id);
+    const cell = v => `"${String(v).replace(/"/g, '""')}"`;
+    const csv = '\uFEFF' + [['Mức', 'Tour ID', 'Tên tour', 'Vấn đề', 'Trang trên web'].map(cell).join(','),
+        ...rows.map(r => [r.level, r.id, r.name, r.text, r.url].map(cell).join(','))].join('\r\n');
+    await fs.writeFile(path.join(dir, 'tour-data-issues.csv'), csv);
+}
+
+// Floating WhatsApp button; on a tour page the message names the tour.
+function whatsappButton() {
+    if (!WHATSAPP) return '';
+    const text = encodeURIComponent('Hi VNGroup Tourist, I have a question about a Vietnam tour.');
+    return `<a id="wa-button" href="https://wa.me/${WHATSAPP}?text=${text}" target="_blank" rel="noopener"
+   class="fixed z-50 bottom-5 right-5 flex items-center gap-2 rounded-full bg-[#1F7A5C] text-white font-bold shadow-xl px-4 py-3 md:px-5 hover:scale-105 transition-transform"
+   aria-label="Chat with us on WhatsApp"><span class="material-symbols-outlined" aria-hidden="true">chat</span><span>WhatsApp</span></a>
+<script>(function(){var h=document.querySelector('#detail-content h1');if(!h)return;var a=document.getElementById('wa-button');
+a.href='https://wa.me/${WHATSAPP}?text='+encodeURIComponent('Hi VNGroup Tourist, I am interested in "'+h.textContent.trim()+'": '+location.href);})();</script>
+`;
+}
+
 /* ---------- Build ---------- */
 
 async function main() {
@@ -191,6 +268,11 @@ async function main() {
         };
     });
     log(`${imageStats.ok} images, ${imageStats.failed.length} missing`);
+
+    // Data problems for the operations team (fixes durations the itinerary contradicts)
+    const issues = checkTours(tours);
+    await writeIssues(issues);
+    log(`${issues.length} tour data issues -> reports/tour-data-issues.csv`);
 
     // 3. Tour list for the pages
     const snapshot = tours.map(t => ({
@@ -240,6 +322,7 @@ async function main() {
         html = html.replace(/(href|src)="(\/assets\/(?:css|js)\/[^"?]+)"/g,
             (m, attr, p) => version[p] ? `${attr}="${p}?v=${version[p]}"` : m);
         html = html.replace('</head>', analytics() + '</head>');
+        html = html.replace('</body>', whatsappButton() + '</body>');
         // Text that only applies when analytics is on (privacy page)
         html = html.replace(/<!-- build:if-analytics -->([\s\S]*?)<!-- \/build:if-analytics -->\n?/g, GA_ID ? '$1' : '');
         return html;

@@ -198,9 +198,13 @@
                 <span class="text-on-surface-variant">Hotels: <strong>${hotels.replace(' hotels', '')}</strong></span>
               </div>` : ''}
             </div>
-            <a href="/booking/?tour_id=${esc(t.id)}"
+            <a href="/booking/?tour_id=${esc(t.id)}" data-track="begin_booking" data-track-tour="${esc(t.id)}"
                class="block w-full py-4 bg-primary text-on-primary rounded-full font-bold text-lg hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-primary/20 text-center">
               Book this tour
+            </a>
+            <a href="/plan-your-trip/?tour_id=${esc(t.id)}" data-track="plan_trip_click" data-track-tour="${esc(t.id)}"
+               class="mt-3 block w-full py-3 border-2 border-primary text-primary rounded-full font-bold hover:bg-primary-container transition-colors text-center">
+              Customize this trip
             </a>
             <p class="text-center text-xs text-on-surface-variant mt-4">
               ${policyHTML

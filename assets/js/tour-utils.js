@@ -151,6 +151,48 @@ window.VNGT = (function () {
             .join('');
     }
 
+    // Travel styles present in a list of tours, in display order: [{ code, label, count }]
+    function stylesOf(tours) {
+        const counts = {};
+        tours.forEach(t => (t.subcategories || []).forEach(s => {
+            if (TAG_LABEL[s.code]) counts[s.code] = (counts[s.code] || 0) + 1;
+        }));
+        return TAG_ORDER.filter(c => counts[c]).map(code => ({ code, label: TAG_LABEL[code], count: counts[code] }));
+    }
+
+    /* ---------- Filter groups (tours page and homepage search) ---------- */
+
+    // Buckets chosen so each holds a similar number of tours.
+    const DURATIONS = [
+        ['1', '1 day', d => d === 1],
+        ['2-4', '2 to 4 days', d => d >= 2 && d <= 4],
+        ['5-9', '5 to 9 days', d => d >= 5 && d <= 9],
+        ['10+', '10 days or more', d => d >= 10],
+    ];
+    const PRICES = [
+        ['under-50', 'Under $50', u => u < 50],
+        ['50-100', '$50 to $100', u => u >= 50 && u < 100],
+        ['100-300', '$100 to $300', u => u >= 100 && u < 300],
+        ['300+', '$300 and up', u => u >= 300],
+    ];
+
+    function inDuration(tour, key) {
+        const d = Number(tour.duration) || 1;
+        if (key === '2') return d >= 2;            // older links used "2" for 2+ days
+        const b = DURATIONS.find(x => x[0] === key);
+        return b ? b[2](d) : true;
+    }
+    function inPrice(tour, key) {
+        const b = PRICES.find(x => x[0] === key);
+        if (!b) return true;
+        return !!tour.web_price && b[2](Math.round(tour.web_price / VND_PER_USD));
+    }
+    function hasStyle(tour, codes) {
+        return !codes.length || (tour.subcategories || []).some(s => codes.includes(s.code));
+    }
+    const durationOptions = tours => DURATIONS.map(([value, label]) => ({ value, label, count: tours.filter(t => inDuration(t, value)).length }));
+    const priceOptions = tours => PRICES.map(([value, label]) => ({ value, label, count: tours.filter(t => inPrice(t, value)).length }));
+
     /* ---------- Labels ---------- */
 
     function esc(s) {
@@ -463,7 +505,8 @@ window.VNGT = (function () {
     return {
         API_BASE, loadTours,
         destinationCode, destinationName, destinationsOf, inDestination,
-        hasTag, tagBadges,
+        hasTag, tagBadges, stylesOf,
+        inDuration, inPrice, hasStyle, durationOptions, priceOptions,
         esc, days, usd, price, priceLabel, hotels, tidy,
         image, fallback, stripAccents,
         slug, tourUrl, card, featuredCard, featured,

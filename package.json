@@ -1,11 +1,12 @@
 {
   "name": "vngt-ib",
   "private": true,
-  "description": "VNGroup Tourist English site: static pages built from the tour API",
+  "description": "VNGroup Tourist English site: static pages built from the tour API, plus the enquiry service",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/check-links.mjs"
+    "check": "node scripts/check-links.mjs",
+    "leads": "node server/leads.mjs"
   },
   "engines": {
     "node": ">=18"
@@ -15,5 +16,8 @@
     "@tailwindcss/forms": "0.5.10",
     "sharp": "0.34.2",
     "tailwindcss": "3.4.17"
+  },
+  "dependencies": {
+    "nodemailer": "6.9.16"
   }
 }

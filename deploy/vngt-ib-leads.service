@@ -1,0 +1,28 @@
+# Enquiry service for vngrouptourist.com (server/leads.mjs).
+# Install: cp deploy/vngt-ib-leads.service /etc/systemd/system/ && systemctl enable --now vngt-ib-leads
+# Requests are stored in /var/lib/vngt-ib/leads.jsonl.
+
+[Unit]
+Description=VNGroup Tourist enquiry service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/code/vngt-ib
+EnvironmentFile=-/code/vngt-ib/.env
+Environment=DATA_DIR=/var/lib/vngt-ib
+ExecStart=/usr/local/bin/node server/leads.mjs
+User=www-data
+Group=www-data
+StateDirectory=vngt-ib
+StateDirectoryMode=0700
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

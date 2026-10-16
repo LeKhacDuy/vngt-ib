@@ -32,6 +32,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Be+Vietnam+Pro:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/css/site.css"/>
+<script src="/assets/js/track.js" defer></script>
 </head>
 <body class="bg-background text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-white focus:text-primary focus:font-bold focus:px-5 focus:py-3 focus:rounded-full focus:shadow-lg">Skip to content</a>
@@ -45,6 +46,7 @@
 <a class="text-ink font-medium hover:scale-105 hover:text-brand transition-all duration-300" href="/about/">About Us</a>
 <a class="text-ink font-medium hover:scale-105 hover:text-brand transition-all duration-300" href="/faqs/">FAQs</a>
 <a class="text-brand relative after:content-[''] after:absolute after:-bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1 after:h-1 after:bg-brand after:rounded-full font-medium transition-all duration-300 hover:scale-105" href="/contact/">Contact Us</a>
+<a class="hidden lg:inline text-ink font-medium hover:scale-105 hover:text-brand transition-all duration-300" href="/plan-your-trip/">Plan Your Trip</a>
 </div>
 <div class="flex items-center space-x-2 md:space-x-4">
 <a href="/booking/" class="bg-primary text-on-primary px-4 md:px-6 py-2 rounded-full font-bold text-sm md:text-base transition-transform scale-98 active:opacity-80 hover:scale-105">Book Now</a>
@@ -66,6 +68,7 @@
 <a class="text-ink text-2xl font-bold hover:text-primary transition-colors" href="/about/">About Us</a>
 <a class="text-ink text-2xl font-bold hover:text-primary transition-colors" href="/faqs/">FAQs</a>
 <a class="text-brand text-2xl font-bold" href="/contact/">Contact Us</a>
+<a class="text-ink text-2xl font-bold hover:text-primary transition-colors" href="/plan-your-trip/">Plan Your Trip</a>
     </div>
 </div>
 
@@ -125,7 +128,11 @@
 <h2 class="font-headline text-3xl font-bold text-primary mb-2">Send us a message</h2>
 <div class="h-1 w-12 bg-primary rounded-full"></div>
 </div>
-<form class="space-y-6" data-inquiry="Website enquiry">
+<form class="space-y-6 relative" data-inquiry="Website enquiry" data-inquiry-type="contact" novalidate>
+<div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+<label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"/></label>
+</div>
+
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div class="flex flex-col gap-2">
 <label for="c-name" class="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Full name</label>
@@ -133,12 +140,12 @@
 </div>
 <div class="flex flex-col gap-2">
 <label for="c-email" class="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Email</label>
-<input id="c-email" name="email" data-label="Email" required autocomplete="email" class="bg-surface-container-low border-none rounded-lg p-4 focus:ring-2 focus:ring-primary transition-all" type="email"/>
+<input id="c-email" name="email" data-label="Email" autocomplete="email" class="bg-surface-container-low border-none rounded-lg p-4 focus:ring-2 focus:ring-primary transition-all" type="email"/>
 </div>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div class="flex flex-col gap-2">
-<label for="c-phone" class="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Phone <span class="normal-case font-normal">(optional)</span></label>
+<label for="c-phone" class="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Phone or WhatsApp</label>
 <input id="c-phone" name="phone" data-label="Phone" autocomplete="tel" class="bg-surface-container-low border-none rounded-lg p-4 focus:ring-2 focus:ring-primary transition-all" type="tel"/>
 </div>
 <div class="flex flex-col gap-2">
@@ -156,11 +163,12 @@
 <label for="c-message" class="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Message</label>
 <textarea id="c-message" name="message" data-label="Message" required class="bg-surface-container-low border-none rounded-lg p-4 focus:ring-2 focus:ring-primary transition-all" rows="5" placeholder="Where would you like to go, when, and how many people are traveling?"></textarea>
 </div>
+<p data-inquiry-error role="alert" class="hidden text-sm bg-error-container text-on-error-container rounded-lg p-4"></p>
 <button class="w-full md:w-auto px-12 py-4 bg-primary text-on-primary font-bold rounded-full shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-95 transition-all duration-300" type="submit">
                             Send message
                         </button>
-<p class="text-xs text-on-surface-variant">This opens your email app with your message ready to send to info@vngrouptourist.com.</p>
-<div data-inquiry-sent class="hidden text-sm bg-tertiary-container text-on-tertiary-container rounded-lg p-4">If your email app did not open, copy the message below and send it to <a class="font-bold underline" href="mailto:info@vngrouptourist.com">info@vngrouptourist.com</a> or <a class="font-bold underline" href="https://m.me/vngrouptourist" target="_blank" rel="noopener">message us on Facebook</a>.
+<p class="text-xs text-on-surface-variant">We use your details only to answer your request. See our <a class="underline hover:text-primary" href="/privacy/">Privacy Policy</a>.</p>
+<div data-inquiry-sent class="hidden text-sm bg-tertiary-container text-on-tertiary-container rounded-lg p-4">We could not send your request just now, so we opened your email app with it. If nothing opened, copy the message below and send it to <a class="font-bold underline" href="mailto:info@vngrouptourist.com">info@vngrouptourist.com</a> or <a class="font-bold underline" href="https://m.me/vngrouptourist" target="_blank" rel="noopener">message us on Facebook</a>.
 <textarea readonly rows="6" aria-label="Your message" class="mt-3 w-full text-xs bg-white/70 border-none rounded-lg p-3 font-mono text-on-surface"></textarea>
 <button type="button" data-inquiry-copy class="mt-2 px-4 py-2 rounded-full bg-on-tertiary-container text-white text-xs font-bold">Copy message</button></div>
 </form>
@@ -210,6 +218,7 @@
 <li><a class="text-ink-2 hover:text-brand transition-colors" href="/tours/">All Tours</a></li>
 <li><a class="text-ink-2 hover:text-brand transition-colors" href="/destinations/">Destinations</a></li>
 <li><a class="text-ink-2 hover:text-brand transition-colors" href="/booking/">Book a Tour</a></li>
+<li><a class="text-ink-2 hover:text-brand transition-colors" href="/plan-your-trip/">Plan Your Trip</a></li>
 <li><a class="text-ink-2 hover:text-brand transition-colors" href="/faqs/">FAQs</a></li>
 </ul>
 </div>

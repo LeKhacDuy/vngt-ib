@@ -11,6 +11,7 @@
 
 # Cache rules: photos and versioned CSS/JS rarely change, pages always revalidate.
 map $uri $vngt_ib_cache {
+    ~^/(api|admin)/    "";            # the enquiry service sets its own
     ~^/img/            "public, max-age=2592000, immutable";
     ~^/assets/         "public, max-age=604800";
     default            "no-cache";
@@ -69,6 +70,20 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Forms and the requests page: server/leads.mjs (deploy/vngt-ib-leads.service)
+    location /api/ {
+        proxy_pass http://127.0.0.1:3100;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        client_max_body_size 64k;
+    }
+    location = /admin { return 301 /admin/; }
+    location /admin/ {
+        proxy_pass http://127.0.0.1:3100;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
 
     location / {
         try_files $uri $uri/ =404;

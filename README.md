@@ -21,7 +21,9 @@ Mở http://localhost:4000. Sửa file nguồn xong phải `npm run build` lại
 | `*.html` | Các trang nguồn. `tour-details.html` là khuôn cho trang từng tour |
 | `assets/js/tour-utils.js` | Hàm dùng chung: dịch điểm đến/nhãn sang tiếng Anh, giá USD, thẻ tour, định dạng nội dung |
 | `assets/js/tour-page.js` | Dựng nội dung trang tour – dùng cả lúc build lẫn trên trình duyệt |
-| `assets/js/inquiry.js` | Form liên hệ/đặt tour (mở app email của khách) |
+| `assets/js/inquiry.js` | Form liên hệ/đặt tour/thiết kế tour: gửi về `/api/inquiry` |
+| `assets/js/track.js` | Ghi nguồn khách (utm) và gửi sự kiện GA4 |
+| `server/leads.mjs` | Dịch vụ nhận form, lưu yêu cầu, báo cho sales, trang `/admin/` |
 | `assets/css/main.css`, `tailwind.config.js` | CSS; build ra `dist/assets/css/site.css` |
 | `assets/img/places/` | Ảnh phong cảnh dùng trên các trang |
 | `scripts/build.mjs` | Build: lấy tour từ API, nén ảnh, tạo `/tours/<slug>/`, sitemap, CSS |
@@ -30,13 +32,35 @@ Mở http://localhost:4000. Sửa file nguồn xong phải `npm run build` lại
 
 Tỷ giá quy đổi VND → USD nằm ở `VND_PER_USD` trong `assets/js/tour-utils.js`.
 
+## Form và trang quản trị yêu cầu
+
+Form Contact, Booking và Plan Your Trip gửi về dịch vụ `server/leads.mjs` (chạy bằng systemd: `deploy/vngt-ib-leads.service`):
+
+- Yêu cầu được lưu ở `/var/lib/vngt-ib/leads.jsonl` trên server, kèm trang khách gửi và nguồn (utm, trang giới thiệu).
+- Xem danh sách / tải CSV: https://vngrouptourist.com/admin/ (đăng nhập `admin`). Đặt mật khẩu trên server: `/code/vngt-ib/deploy/set-admin-password.sh`.
+- Thông báo cho sales (tùy chọn, thêm vào `/code/vngt-ib/.env` rồi `systemctl restart vngt-ib-leads`):
+  - Email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `NOTIFY_EMAIL` – gửi cho sales và gửi email xác nhận cho khách.
+  - Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+- Nếu dịch vụ lỗi, form tự chuyển sang mở ứng dụng email của khách kèm nội dung để không mất yêu cầu.
+
+Chạy thử ở máy (vừa phục vụ site trong `dist/`, vừa nhận form):
+
+```bash
+STATIC_DIR=dist PORT=4000 npm run leads
+```
+
+## Kiểm tra dữ liệu tour
+
+Mỗi lần build ghi `reports/tour-data-issues.csv` (tiếng Việt, cho Điều hành): tour lệch số ngày, tên có mã nội bộ hoặc sai chính tả, thiếu giá/ảnh/lịch trình, trùng tên. Khi ô "số ngày" mâu thuẫn với cả tên tour và lịch trình, web tạm hiển thị theo lịch trình.
+
 ## Biến môi trường khi build
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `SITE_URL` | `https://vngrouptourist.com` | Địa chỉ public, dùng cho canonical, sitemap, ảnh chia sẻ |
 | `API_BASE` | `https://lekhacduy.io.vn` | API tour |
-| `GA_ID` | (trống) | Mã Google Analytics 4. Trống = không gắn analytics |
+| `GA_ID` | (trống) | Mã Google Analytics 4. Trống = không gắn analytics. Sự kiện đã gắn sẵn: `generate_lead`, `form_start`, `contact_click`, `begin_booking`, `plan_trip_click` |
+| `WHATSAPP` | (trống) | Số WhatsApp dạng quốc tế, chỉ chữ số (vd. `84931867376`). Có thì hiện nút WhatsApp nổi trên mọi trang |
 
 ## Deploy lên VPS
 
