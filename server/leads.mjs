@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =============================================
-   VNGroup Tourist - enquiry service
+   Vngroup Tourist - enquiry service
    ---------------------------------------------
    Receives the contact, booking and "plan my trip" forms, so a
    visitor's request reaches the team without depending on the
@@ -168,12 +168,12 @@ async function notify(lead) {
             jobs.push(mailer().then(t => t.sendMail({
                 from,
                 to: lead.email,
-                subject: 'We have received your request - VNGroup Tourist',
-                text: `Hi ${lead.name},\n\nThank you for contacting VNGroup Tourist. We have received your request `
+                subject: 'We have received your request - Vngroup Tourist',
+                text: `Hi ${lead.name},\n\nThank you for contacting Vngroup Tourist. We have received your request `
                     + `(ref ${lead.id}) and our team will reply within 24 hours, Monday to Saturday.\n\n`
                     + `What you sent us:\n\n${summary({ ...lead, page: '', landing: '', referrer: '', utm_source: '', utm_medium: '', utm_campaign: '' })}\n\n`
-                    + `If anything is urgent, call or WhatsApp us on +84 931 867 376, or reply to this email.\n\n`
-                    + `VNGroup Tourist\n93/8 Pham Van Hai, Tan Son Hoa Ward, Ho Chi Minh City, Vietnam\n${SITE_URL}\n`,
+                    + `If anything is urgent, call our hotline +84 818 002 728 or message us on WhatsApp/Zalo at +84 931 867 376, or reply to this email.\n\n`
+                    + `Vngroup Tourist\n93/8 Pham Van Hai, Tan Son Hoa Ward, Ho Chi Minh City, Vietnam\n${SITE_URL}\n`,
             })));
         }
     }
@@ -224,7 +224,7 @@ function adminPage(leads, filter) {
         <td class="muted small">${h(l.page)}${l.utm_source ? `<br>${h(l.utm_source)} / ${h(l.utm_medium || '')} / ${h(l.utm_campaign || '')}` : ''}${l.referrer ? `<br>${h(l.referrer)}` : ''}</td>
       </tr>`).join('');
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Website requests | VNGroup Tourist</title>
+<meta name="robots" content="noindex,nofollow"><title>Website requests | Vngroup Tourist</title>
 <style>
  :root{--red:#BC342E;--ink:#2A2622;--muted:#8A8078;--line:#E8DDD2;--bg:#FAF6F1}
  body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
@@ -329,7 +329,7 @@ async function admin(req, res, url) {
         return send(res, 429, 'Too many attempts. Try again later.');
     }
     if (!checkPassword(req.headers.authorization)) {
-        return send(res, 401, 'Login required.', { 'WWW-Authenticate': 'Basic realm="VNGroup requests", charset="UTF-8"' });
+        return send(res, 401, 'Login required.', { 'WWW-Authenticate': 'Basic realm="Vngroup requests", charset="UTF-8"' });
     }
     hits.delete('admin-fail:' + ip);
     const leads = await readLeads();

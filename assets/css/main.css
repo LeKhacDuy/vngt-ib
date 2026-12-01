@@ -2,6 +2,11 @@
    VNGroup Tourist - Shared Stylesheet
    ============================================= */
 
+/* Contact bar fixed at the top of every page (h-8); the floating nav sits below it */
+body {
+    padding-top: 2rem;
+}
+
 /* Material Icons */
 .material-symbols-outlined {
     font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;

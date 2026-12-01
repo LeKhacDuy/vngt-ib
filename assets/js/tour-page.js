@@ -1,5 +1,5 @@
 /* =============================================
-   VNGroup Tourist - tour page content
+   Vngroup Tourist - tour page content
    ---------------------------------------------
    Builds the body of a tour page from the API's tour object. Used in
    two places so they always match:
@@ -35,7 +35,7 @@
         const hotels = duration > 1 ? VNGT.hotels(t.hotel_rating) : '';
         const price = VNGT.price(t.web_price);
         const hero = opts.image('hero', t.thumbnail);
-        const description = VNGT.seoDescription(t);
+        const description = VNGT.seoDescription(t).replace(/VNGroup Tourist/g, 'Vngroup Tourist');
         const ogImage = t.thumbnail ? opts.image('og', t.thumbnail) : opts.siteUrl + '/assets/img/og-default.jpg';
 
         const schema = {
@@ -46,7 +46,7 @@
             'image': ogImage,
             'url': opts.pageUrl,
             'touristType': 'International tourists',
-            'provider': { '@type': 'TravelAgency', 'name': 'VNGroup Tourist', 'url': opts.siteUrl },
+            'provider': { '@type': 'TravelAgency', 'name': 'Vngroup Tourist', 'url': opts.siteUrl },
         };
         if (t.web_price) {
             schema.offers = {
@@ -163,7 +163,7 @@
         </section>` : ''}
 
         <!-- Payment and cancellation, as entered for this tour -->
-        ${policyHTML ? `<section id="terms" class="scroll-mt-28">
+        ${policyHTML ? `<section id="terms" class="scroll-mt-36">
           <h2 class="font-headline text-2xl font-bold mb-5">Payment &amp; cancellation</h2>
           ${textBox(policyHTML)}
         </section>` : ''}
@@ -171,7 +171,7 @@
 
       <!-- Sticky sidebar -->
       <aside class="lg:col-span-4">
-        <div class="sticky top-24 space-y-6">
+        <div class="sticky top-32 space-y-6">
           <div class="bg-surface-container-lowest p-8 rounded-3xl shadow-[0_32px_64px_-16px_rgba(188,52,46,0.10)] border border-outline-variant/10">
             <div class="flex justify-between items-baseline mb-6">
               <div>
@@ -225,9 +225,11 @@
     </div>`;
 
         return {
-            html,
+            // Tour text entered in the admin may still say "VNGroup Tourist"; the brand is
+            // written "Vngroup Tourist" (contact sheet of 01/12/2026).
+            html: html.replace(/VNGroup Tourist/g, 'Vngroup Tourist'),
             name,
-            title: `${name} | VNGroup Tourist`,
+            title: `${name} | Vngroup Tourist`,
             description,
             ogImage,
             schema,

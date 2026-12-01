@@ -1,4 +1,4 @@
-# VNGroup Tourist – English site (vngt-ib)
+# Vngroup Tourist – English site (vngt-ib)
 
 Website tiếng Anh bán tour inbound cho khách nước ngoài. Là site tĩnh, được build từ API tour
 (`https://lekhacduy.io.vn`) – cùng nguồn dữ liệu với vngrouptourist.vn.

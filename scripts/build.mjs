@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =============================================
-   VNGroup Tourist - site build
+   Vngroup Tourist - site build
    ---------------------------------------------
    npm run build            -> dist/  (what the web server serves)
 
@@ -230,12 +230,12 @@ async function writeIssues(issues) {
 // Floating WhatsApp button; on a tour page the message names the tour.
 function whatsappButton() {
     if (!WHATSAPP) return '';
-    const text = encodeURIComponent('Hi VNGroup Tourist, I have a question about a Vietnam tour.');
+    const text = encodeURIComponent('Hi Vngroup Tourist, I have a question about a Vietnam tour.');
     return `<a id="wa-button" href="https://wa.me/${WHATSAPP}?text=${text}" target="_blank" rel="noopener"
    class="fixed z-50 bottom-5 right-5 flex items-center gap-2 rounded-full bg-[#1F7A5C] text-white font-bold shadow-xl px-4 py-3 md:px-5 hover:scale-105 transition-transform"
    aria-label="Chat with us on WhatsApp"><span class="material-symbols-outlined" aria-hidden="true">chat</span><span>WhatsApp</span></a>
 <script>(function(){var h=document.querySelector('#detail-content h1');if(!h)return;var a=document.getElementById('wa-button');
-a.href='https://wa.me/${WHATSAPP}?text='+encodeURIComponent('Hi VNGroup Tourist, I am interested in "'+h.textContent.trim()+'": '+location.href);})();</script>
+a.href='https://wa.me/${WHATSAPP}?text='+encodeURIComponent('Hi Vngroup Tourist, I am interested in "'+h.textContent.trim()+'": '+location.href);})();</script>
 `;
 }
 

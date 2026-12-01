@@ -1,5 +1,5 @@
 /* =============================================
-   VNGroup Tourist - shared tour helpers
+   Vngroup Tourist - shared tour helpers
    ---------------------------------------------
    Used by index.html, tours.html and tour-details.html.
 
@@ -263,7 +263,7 @@ window.VNGT = (function () {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`
             + `<rect width="100%" height="100%" fill="#F5EFE8"/>`
             + `<text x="50%" y="50%" fill="#BC342E" font-family="sans-serif" font-size="${Math.round(w / 16)}" `
-            + `font-weight="700" text-anchor="middle" dominant-baseline="middle">VNGroup Tourist</text></svg>`;
+            + `font-weight="700" text-anchor="middle" dominant-baseline="middle">Vngroup Tourist</text></svg>`;
         return 'data:image/svg+xml,' + encodeURIComponent(svg);
     }
 
@@ -462,7 +462,7 @@ window.VNGT = (function () {
     function featuredCard(tour) {
         const name   = esc(tidy(tour.name));
         const dest   = destinationName(tour.destination) || 'Vietnam';
-        const desc   = tour.summary || sentences(tour.highlights)[0] || 'Explore Vietnam with VNGroup Tourist.';
+        const desc   = tour.summary || sentences(tour.highlights)[0] || 'Explore Vietnam with Vngroup Tourist.';
         const badges = tagBadges(tour, 1);
         return `
       <a href="${tourUrl(tour)}" class="group bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-xl transition-all duration-500 overflow-hidden flex flex-col">

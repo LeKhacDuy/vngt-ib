@@ -1,5 +1,5 @@
 /* =============================================
-   VNGroup Tourist - contact, booking and trip-planning forms
+   Vngroup Tourist - contact, booking and trip-planning forms
    ---------------------------------------------
    Forms post to the site's enquiry service (server/leads.mjs), which
    stores the request and notifies the team; the visitor then lands

@@ -1,5 +1,5 @@
 /* =============================================
-   VNGroup Tourist - measurement
+   Vngroup Tourist - measurement
    ---------------------------------------------
    Loaded on every page. Two jobs:
 

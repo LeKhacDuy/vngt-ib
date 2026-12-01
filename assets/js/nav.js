@@ -1,5 +1,5 @@
 /**
- * VNGroup Tourist - Shared Navigation Script
+ * Vngroup Tourist - Shared Navigation Script
  * Handles: mobile menu toggle, navbar shadow on scroll
  */
 
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── Navbar Scroll Effect ────────────────────────────
-    const nav = document.querySelector('nav[class*="fixed top-4"]');
+    const nav = document.querySelector('nav.fixed');
     if (nav) {
         window.addEventListener('scroll', () => {
             if (window.scrollY > 60) {
